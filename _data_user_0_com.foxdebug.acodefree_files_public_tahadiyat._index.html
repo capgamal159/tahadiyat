@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101522">
+<title>تحديات ⚔️⚔️</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,Tahoma,sans-serif;
+ background:#101522;
+ color:#fff;
+ min-height:100vh;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:18px;
+ border-bottom:1px solid #30384b;
+}
+.logo{font-size:22px;font-weight:bold;color:#f5c45e}
+button{
+ border:0;cursor:pointer;font-size:16px;
+ border-radius:12px;padding:13px;
+}
+.lang{background:#283247;color:white}
+main{max-width:550px;margin:auto;padding:20px}
+.hero{text-align:center;padding:30px 5px}
+.sword{font-size:55px}
+h1{color:#f5c45e;font-size:30px}
+.subtitle{color:#aab4c8;line-height:1.8}
+.stats{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin:20px 0;
+}
+.stat,.panel{
+ background:#1b2435;border:1px solid #303b50;
+ padding:17px;border-radius:16px;
+}
+.stat{text-align:center}
+.stat strong{display:block;color:#f5c45e;font-size:23px}
+.categories{display:grid;gap:13px}
+.category{
+ background:#202b40;color:white;
+ border:1px solid #3a4760;
+ text-align:right;padding:18px;
+ width:100%;display:flex;
+ justify-content:space-between;align-items:center;
+}
+.category:hover{border-color:#f5c45e}
+.category span:first-child{font-size:25px}
+.primary{
+ background:#e9b94f;color:#171b25;
+ font-weight:bold;width:100%;
+}
+.secondary{
+ background:#303c52;color:white;width:100%;
+}
+#game{display:none}
+#result{display:none;text-align:center}
+.progress{
+ height:8px;background:#30394a;
+ border-radius:10px;margin:20px 0;
+ overflow:hidden;
+}
+#bar{height:100%;width:0;background:#f5c45e}
+.question{font-size:22px;line-height:1.7}
+.answers{display:grid;gap:12px;margin:22px 0}
+.answer{
+ width:100%;background:#27334a;
+ color:white;text-align:start;
+ border:1px solid #45516a;
+}
+.answer.correct{background:#176b48}
+.answer.wrong{background:#913c45}
+.answer:disabled{cursor:default}
+#feedback{min-height:28px;color:#f5c45e}
+footer{
+ text-align:center;padding:25px;
+ color:#8490a6;font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">⚔️ تحديات ⚔️</div>
+ <button class="lang" onclick="toggleLang()" id="langBtn">English</button>
+</header>
+
+<main>
+ <section id="home">
+  <div class="hero">
+   <div class="sword">⚔️⚔️</div>
+   <h1 id="title">تحديات الأبطال</h1>
+   <p class="subtitle" id="intro">
+    اختبر ذكاءك، اجمع النقاط، وتحدى أصدقاءك!
+   </p>
+  </div>
+
+  <div class="stats">
+   <div class="stat">
+    <span id="bestLabel">أفضل نتيجة</span>
+    <strong id="best">0</strong>
+   </div>
+   <div class="stat">
+    <span id="totalLabel">عدد التحديات</span>
+    <strong id="total">0</strong>
+   </div>
+  </div>
+
+  <h3 id="choose">اختر التحدي الذي يناسبك</h3>
+  <div class="categories">
+   <button class="category" onclick="startGame('general')">
+    <span>🌍</span><span id="cat1">معلومات عامة</span>
+   </button>
+   <button class="category" onclick="startGame('science')">
+    <span>🔬</span><span id="cat2">علوم وذكاء</span>
+   </button>
+   <button class="category" onclick="startGame('riddles')">
+    <span>🧩</span><span id="cat3">ألغاز وتفكير</span>
+   </button>
+   <button class="category" onclick="startGame('history')">
+    <span>🏛️</span><span id="cat4">تاريخ وجغرافيا</span>
+   </button>
+  </div>
+ </section>
+
+ <section id="game" class="panel">
+  <div style="display:flex;justify-content:space-between">
+   <span id="questionCount">السؤال 1 من 10</span>
+   <span>⏱️ <b id="timer">20</b></span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <h2 class="question" id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <p id="feedback"></p>
+  <button class="secondary" onclick="goHome()" id="exit">
+   خروج
+  </button>
+ </section>
+
+ <section id="result" class="panel">
+  <div style="font-size:55px">🏆</div>
+  <h1 id="resultTitle">أحسنت!</h1>
+  <p id="resultText"></p>
+  <h2 id="score" style="color:#f5c45e;font-size:38px"></h2>
+  <p id="bestResult"></p>
+  <button class="primary" onclick="shareResult()" id="share">
+   مشاركة النتيجة
+  </button>
+  <br><br>
+  <button class="secondary" onclick="goHome()" id="again">
+   العودة للرئيسية
+  </button>
+ </section>
+</main>
+
+<footer id="footer">
+ تحديات ⚔️⚔️ - العب، تعلم، وتحدى أصدقاءك
+</footer>
+
+<script>
+const questions = {
+ general:[
+  {q:["ما عاصمة مصر؟","What is the capital of Egypt?"],
+   a:[["القاهرة","الإسكندرية","الجيزة","الأقصر"],
+      ["Cairo","Alexandria","Giza","Luxor"]],c:0},
+  {q:["كم عدد أيام السنة العادية؟","How many days are in a normal year?"],
+   a:[["360","365","366","300"],
+      ["360","365","366","300"]],c:1},
+  {q:["ما أكبر محيط في العالم؟","What is the largest ocean?"],
+   a:[["الأطلسي","الهندي","الهادئ","المتجمد"],
+      ["Atlantic","Indian","Pacific","Arctic"]],c:2},
+  {q:["ما العملة الرسمية في اليابان؟","What is Japan's currency?"],
+   a:[["الين","الدولار","اليورو","اليوان"],
+      ["Yen","Dollar","Euro","Yuan"]],c:0}
+ ],
+ science:[
+  {q:["ما الكوكب المعروف بالكوكب الأحمر؟","Which planet is known as the Red Planet?"],
+   a:[["الزهرة","المريخ","المشتري","عطارد"],
+      ["Venus","Mars","Jupiter","Mercury"]],c:1},
+  {q:["ما الغاز الذي يحتاجه الإنسان للتنفس؟","Which gas do humans need to breathe?"],
+   a:[["النيتروجين","الأكسجين","الهيدروجين","الهيليوم"],
+      ["Nitrogen","Oxygen","Hydrogen","Helium"]],c:1},
+  {q:["كم عدد أرجل العنكبوت؟","How many legs does a spider have?"],
+   a:[["6","8","10","4"],
+      ["6","8","10","4"]],c:1},
+  {q:["ما مركز المجموعة الشمسية؟","What is at the center of our solar system?"],
+   a:[["الأرض","القمر","الشمس","المريخ"],
+      ["Earth","Moon","Sun","Mars"]],c:2}
+ ],
+ riddles:[
+  {q:["شيء كلما أخذت منه كبر، فما هو؟","What gets bigger the more you take away?"],
+   a:[["الحفرة","العمر","الكتاب","البحر"],
+      ["A hole","Age","A book","The sea"]],c:0},
+  {q:["ما الشيء الذي له أسنان ولا يعض؟","What has teeth but cannot bite?"],
+   a:[["الأسد","المشط","الكلب","التمساح"],
+      ["Lion","Comb","Dog","Crocodile"]],c:1},
+  {q:["ما الشيء الذي يكتب ولا يقرأ؟","What writes but cannot read?"],
+   a:[["القلم","الكتاب","الطالب","المعلم"],
+      ["Pen","Book","Student","Teacher"]],c:0},
+  {q:["ما الشيء الذي له عين ولا يرى؟","What has an eye but cannot see?"],
+   a:[["الإنسان","الإبرة","القط","النسر"],
+      ["Human","Needle","Cat","Eagle"]],c:1}
+ ],
+ history:[
+  {q:["في أي قارة تقع مصر؟","On which continent is Egypt?"],
+   a:[["آسيا فقط","أفريقيا","أوروبا","أمريكا"],
+      ["Asia only","Africa","Europe","America"]],c:1},
+  {q:["أين توجد الأهرامات الشهيرة؟","Where are the famous pyramids?"],
+   a:[["مصر","اليونان","الهند","الصين"],
+      ["Egypt","Greece","India","China"]],c:0},
+  {q:["ما عاصمة فرنسا؟","What is the capital of France?"],
+   a:[["روما","باريس","مدريد","برلين"],
+      ["Rome","Paris","Madrid","Berlin"]],c:1},
+  {q:["ما النهر الشهير الذي يمر بمصر؟","Which famous river flows through Egypt?"],
+   a:[["الأمازون","النيل","الدانوب","الفرات"],
+      ["Amazon","Nile","Danube","Euphrates"]],c:1}
+ ]
+};
+
+const words = {
+ ar:{
+  title:"تحديات الأبطال",
+  intro:"اختبر ذكاءك، اجمع النقاط، وتحدى أصدقاءك!",
+  best:"أفضل نتيجة",total:"عدد التحديات",
+  choose:"اختر التحدي الذي يناسبك",
+  cats:["معلومات عامة","علوم وذكاء","ألغاز وتفكير","تاريخ وجغرافيا"],
+  question:"السؤال",of:"من",correct:"إجابة صحيحة! أحسنت 🎉",
+  wrong:"إجابة غير صحيحة!",
+  time:"انتهى الوقت!",
+  result:"انتهى التحدي!",points:"نقاطك",
+  share:"مشاركة النتيجة",again:"العودة للرئيسية",
+  exit:"خروج",footer:"تحديات ⚔️⚔️ - العب، تعلم، وتحدى أصدقاءك",
+  bestResult:"أفضل نتيجة"
+ },
+ en:{
+  title:"Champions Challenge",
+  intro:"Test your brain, earn points and challenge friends!",
+  best:"Best score",total:"Challenges played",
+  choose:"Choose your challenge",
+  cats:["General Knowledge","Science & IQ","Riddles & Logic","History & Geography"],
+  question:"Question",of:"of",correct:"Correct! Well done 🎉",
+  wrong:"Wrong answer!",time:"Time is up!",
+  result:"Challenge completed!",points:"Your score",
+  share:"Share your score",again:"Back to Home",
+  exit:"Exit",footer:"Challenges ⚔️⚔️ - Play, Learn, Challenge",
+  bestResult:"Best score"
+ }
+};
+
+let lang="ar", current=[],index=0,score=0;
+let seconds=20,clock=null,locked=false,lastScore=0;
+
+function t(key){return words[lang][key]}
+
+function toggleLang(){
+ lang=lang==="ar"?"en":"ar";
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.getElementById("langBtn").textContent=
+  lang==="ar"?"English":"العربية";
+ updateHome();
+}
+
+function updateHome(){
+ document.getElementById("title").textContent=t("title");
+ document.getElementById("intro").textContent=t("intro");
+ document.getElementById("bestLabel").textContent=t("best");
+ document.getElementById("totalLabel").textContent=t("total");
+ document.getElementById("choose").textContent=t("choose");
+ ["cat1","cat2","cat3","cat4"].forEach((id,i)=>{
+  document.getElementById(id).textContent=t("cats")[i];
+ });
+ document.getElementById("exit").textContent=t("exit");
+ document.getElementById("share").textContent=t("share");
+ document.getElementById("again").textContent=t("again");
+ document.getElementById("footer").textContent=t("footer");
+ document.getElementById("best").textContent=
+  localStorage.getItem("best")||0;
+ document.getElementById("total").textContent=
+  localStorage.getItem("played")||0;
+}
+
+function startGame(category){
+ current=[...questions[category]]
+  .sort(()=>Math.random()-.5).slice(0,10);
+ index=0;score=0;
+ document.getElementById("home").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("game").style.display="block";
+ showQuestion();
+}
+
+function showQuestion(){
+ clearInterval(clock);
+ locked=false;seconds=20;
+ const q=current[index];
+ document.getElementById("question").textContent=q.q[lang==="ar"?0:1];
+ document.getElementById("questionCount").textContent=
+  `${t("question")} ${index+1} ${t("of")} ${current.length}`;
+ document.getElementById("timer").textContent=seconds;
+ document.getElementById("bar").style.width=
+  (index/current.length*100)+"%";
+ document.getElementById("feedback").textContent="";
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ q.a[lang==="ar"?0:1].forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=answer;
+  btn.onclick=()=>chooseAnswer(i,btn);
+  answers.appendChild(btn);
+ });
+ clock=setInterval(()=>{
+  seconds--;
+  document.getElementById("timer").textContent=seconds;
+  if(seconds<=0){
+   clearInterval(clock);
+   chooseAnswer(-1,null);
+  }
+ },1000);
+}
+
+function chooseAnswer(choice,button){
+ if(locked)return;
+ locked=true;clearInterval(clock);
+ const q=current[index];
+ const correct=choice===q.c;
+ if(correct)score+=10;
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.c)b.classList.add("correct");
+  else if(i===choice)b.classList.add("wrong");
+ });
+ document.getElementById("feedback").textContent=
+  choice===-1?t("time"):correct?t("correct"):t("wrong");
+ setTimeout(()=>{
+  index++;
+  if(index<current.length)showQuestion();
+  else finishGame();
+ },1100);
+}
+
+function finishGame(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("result").style.display="block";
+ lastScore=score;
+ document.getElementById("resultTitle").textContent=t("result");
+ document.getElementById("score").textContent=
+  score+" / "+(current.length*10);
+ document.getElementById("resultText").textContent=t("points");
+ let best=Number(localStorage.getItem("best")||0);
+ if(score>best){
+  best=score;
+  localStorage.setItem("best",best);
+ }
+ let played=Number(localStorage.getItem("played")||0)+1;
+ localStorage.setItem("played",played);
+ document.getElementById("bestResult").textContent=
+  t("bestResult")+": "+best;
+}
+
+function shareResult(){
+ const msg=lang==="ar"
+ ?`حصلت على ${lastScore} نقطة في تحديات ⚔️⚔️! هل تستطيع التفوق عليّ؟`
+ :`I scored ${lastScore} points in Challenges ⚔️⚔️! Can you beat me?`;
+ if(navigator.share){
+  navigator.share({title:"تحديات ⚔️⚔️",text:msg})
+   .catch(()=>{});
+ }else{
+  navigator.clipboard.writeText(msg)
+   .then(()=>alert(msg));
+ }
+}
+
+function goHome(){
+ clearInterval(clock);
+ document.getElementById("game").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("home").style.display="block";
+ updateHome();
+}
+
+updateHome();
+</script>
+</body>
+</html>
